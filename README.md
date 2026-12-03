@@ -4,7 +4,7 @@
 
 How accurately can linear and exponential mathematical models explain asset depreciation, and how does asset usage relate to the rate of depreciation?
 
-[Public project website](https://corolla-depreciation-study.matveyctarcov.chatgpt.site)
+[Public project website](https://n1rt0.github.io/asset-depreciation/)
 
 ## Data
 
