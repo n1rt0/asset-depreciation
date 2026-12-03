@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An Advanced Mathematics project comparing linear and exponential depreciation models for 1,436 Toyota Corolla asking prices.">
+  <title>Mathematical Modelling of Asset Depreciation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="hero">
+    <div class="wrap">
+      <p class="course">Advanced Mathematics · Business Economics</p>
+      <h1>Mathematical Modelling of Asset Depreciation</h1>
+      <p class="subtitle">A Comparative Analysis of Linear and Exponential Models</p>
+      <p class="sample">1,436 Toyota Corollas <span aria-hidden="true">·</span> Netherlands, 2004</p>
+    </div>
+  </header>
+  <nav class="wrap navigation" aria-label="Project sections">
+    <a href="#introduction">Introduction</a>
+    <a href="#dataset">Dataset</a>
+    <a href="#mathematics">Mathematics</a>
+    <a href="#methodology">Methodology</a>
+    <a href="#analysis-one">Model comparison</a>
+    <a href="#analysis-two">Usage</a>
+    <a href="#discussion">Discussion</a>
+    <a href="#conclusion">Conclusion</a>
+    <a href="#references">References</a>
+  </nav>
+
+  <main class="wrap" id="main">
+    <section id="introduction">
+      <h2>Introduction and research question</h2>
+      <p>As cars get older, they generally command lower prices. The shape of that decline matters for decisions such as comparing used-car offers or estimating how much a fleet might be worth when it is replaced. This project uses Toyota Corolla asking prices to compare a constant euro decline with a constant proportional decline.</p>
+      <p class="question">How accurately can linear and exponential mathematical models explain asset depreciation, and how does asset usage relate to the rate of depreciation?</p>
+    </section>
+
+    <section id="dataset">
+      <h2>Dataset</h2>
+      <p>The data describe used Toyota Corollas offered for sale in the Netherlands in late summer 2004. The project uses the public textbook companion copy in <code>dmba</code> 0.2.4. The textbook describes the setting and sample, and the companion documentation defines the variables. The original listings provider or collector could not be verified from these sources.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Source field</th><th scope="col">Meaning</th><th scope="col">Observed range</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>Price</code></th><td>Asking price in euros</td><td>€4,350–€32,500</td></tr>
+            <tr><th scope="row"><code>Age_08_04</code></th><td>Age in months in August 2004</td><td>1–80 months</td></tr>
+            <tr><th scope="row"><code>KM</code></th><td>Total odometer reading in kilometres</td><td>1–243,000 km</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Python extracted these three fields and checked each row for missing or non-numeric entries, non-finite values, non-positive prices, negative ages and negative odometer readings. None were found. Dividing age in months by 12 gave age in years. There were no zero-age cars, so all 1,436 records entered both analyses.</p>
+    </section>
+
+    <section id="mathematics">
+      <h2>Mathematical background</h2>
+      <div class="models">
+        <div>
+          <h3>Linear depreciation</h3>
+          <p class="equation"><i>V</i>(<i>t</i>) = <i>V</i><sub>0</sub> − <i>kt</i></p>
+          <p>The model loses a fixed amount each year. Its constant <i>k</i> is measured in euros per year, and the slope is −<i>k</i>.</p>
+        </div>
+        <div>
+          <h3>Exponential depreciation</h3>
+          <p class="equation"><i>V</i>(<i>t</i>) = <i>V</i><sub>0</sub>e<sup>−<i>kt</i></sup></p>
+          <p>The model loses a fixed fraction of its current value each year. Here <i>k</i> is a continuous rate in inverse years. Over one year the fraction lost is 1 − e<sup>−<i>k</i></sup>.</p>
+        </div>
+      </div>
+      <p>In both models, <i>t</i> is age in years, <i>V</i>(<i>t</i>) is fitted asking price in euros, and <i>V</i><sub>0</sub> is the fitted value at age zero. The data start at one month, so each fitted <i>V</i><sub>0</sub> is an extrapolation.</p>
+      <h3>Solving the exponential equation</h3>
+      <p>Suppose the instantaneous change in value is proportional to the current value, so d<i>V</i>/d<i>t</i> = −<i>kV</i>. For positive values, the separation method from syllabus §3.3 gives the following steps.</p>
+      <ol class="derivation">
+        <li>Divide by <i>V</i> and separate the variables to obtain d<i>V</i>/<i>V</i> = −<i>k</i> d<i>t</i>.</li>
+        <li>Integrating both sides gives ln <i>V</i> = −<i>kt</i> + <i>C</i>.</li>
+        <li>Exponentiating gives <i>V</i> = e<sup><i>C</i></sup>e<sup>−<i>kt</i></sup>.</li>
+        <li>Apply <i>V</i>(0) = <i>V</i><sub>0</sub>. This gives e<sup><i>C</i></sup> = <i>V</i><sub>0</sub> and hence <i>V</i>(<i>t</i>) = <i>V</i><sub>0</sub>e<sup>−<i>kt</i></sup>.</li>
+      </ol>
+    </section>
+
+    <section id="methodology">
+      <h2>Methodology</h2>
+      <p>Both models were fitted to asking prices in euros by minimising the sum of squared differences between observed and fitted prices. NumPy’s <code>polyfit</code> with degree 1 returns the slope and intercept of the least-squares line. SciPy’s <code>curve_fit</code> starts with guesses for <i>V</i><sub>0</sub> and <i>k</i> and adjusts them to reduce the squared errors for the exponential curve. Both exponential parameters were constrained to be non-negative.</p>
+      <p>For each model, the root mean squared error (RMSE) is the square root of the mean of the squared price errors. For car <i>i</i>, <i>P</i><sub>i</sub> is the observed price and <i>V</i>(<i>t</i><sub>i</sub>) is the fitted price at that car’s age.</p>
+      <p class="equation wide">RMSE = √[(1/<i>n</i>) ∑<sub><i>i</i>=1</sub><sup><i>n</i></sup> (<i>P</i><sub>i</sub> − <i>V</i>(<i>t</i><sub>i</sub>))<sup>2</sup>]</p>
+      <p>RMSE is measured in euros, and larger errors count more because they are squared. Both results use the same cars for fitting and scoring, so they measure fit within this sample. Accuracy on a new sample remains untested.</p>
+      <p>For the usage analysis, average annual mileage equals total odometer kilometres divided by vehicle age in years. A zero-age record would be excluded before division. A separate exponential curve was fitted in each of the three categories below.</p>
+    </section>
+
+    <section id="analysis-one">
+      <h2>Analysis 1 · Comparing depreciation models</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Model</th><th scope="col">Fitted <i>V</i><sub>0</sub></th><th scope="col">Fitted <i>k</i></th><th scope="col">RMSE</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Linear</th><td>€20,294.06</td><td>€2,051.20/year</td><td>€1,744.82</td></tr>
+            <tr class="highlight"><th scope="row">Exponential</th><td>€23,482.63</td><td>0.176853/year</td><td>€1,586.66</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The exponential model has the lower in-sample RMSE, by €158.16, or about 9.1% of the linear RMSE. The fitted exponential curve implies a 16.21% decline in fitted value over one year. The scatter of asking prices around both curves shows how much variation remains when age is the only input.</p>
+      <figure>
+        <img src="figures/price-by-age.png" width="1440" height="837" alt="Scatter plot of 1,436 asking prices by vehicle age. The solid exponential curve falls faster at young ages and then flattens. The dashed linear curve falls at a constant slope.">
+        <figcaption>Observed asking prices and both fits over the observed age range. Each dot represents one car. <a href="figures/price-by-age.pdf">Download the model comparison figure (PDF)</a></figcaption>
+      </figure>
+    </section>
+
+    <section id="analysis-two">
+      <h2>Analysis 2 · Comparing mileage groups</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Usage group</th><th scope="col">Annual mileage</th><th scope="col">Cars</th><th scope="col"><i>k</i> (1/year)</th><th scope="col">One-year decline</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Low</th><td>Below 10,000 km</td><td>332</td><td>0.166825</td><td>15.37%</td></tr>
+            <tr><th scope="row">Medium</th><td>10,000–20,000 km, inclusive</td><td>830</td><td>0.176568</td><td>16.19%</td></tr>
+            <tr><th scope="row">High</th><td>Above 20,000 km</td><td>274</td><td>0.204536</td><td>18.50%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Each group has at least 274 records, enough to draw a descriptive curve across multiple ages. All available ages within each group were used for fitting. The fitted rate increases across the three usage categories, with a 3.13 percentage point difference in annual decline between high and low usage. This is a descriptive association in this sample.</p>
+      <p>The figure shows the 11–80 month age range shared by all groups. Each curve is divided by its own fitted value at 11 months, so all start at 100%. With <i>t</i><sub>ref</sub> = 11/12 years, the remaining fraction is <i>V</i>(<i>t</i>)/<i>V</i>(<i>t</i><sub>ref</sub>) = e<sup>−<i>k</i>(<i>t</i> − <i>t</i><sub>ref</sub>)</sup>. At six years the low, medium and high groups retain 42.8%, 40.8% and 35.4% of their respective reference values.</p>
+      <figure>
+        <img src="figures/value-by-usage.png" width="1440" height="837" alt="Three exponential curves begin at 100 percent at 11 months. The high-usage curve declines fastest, the medium-usage curve stays in the middle and the low-usage curve declines slowest.">
+        <figcaption>Fitted value relative to the 11-month baseline for each usage group. <a href="figures/value-by-usage.pdf">Download the mileage-group figure (PDF)</a></figcaption>
+      </figure>
+    </section>
+
+    <section id="discussion">
+      <h2>Discussion and limitations</h2>
+      <p>For a used-car dealer or fleet manager, the exponential curve provides a rough way to describe the age–price pattern in this sample. Its shape allows larger euro declines at younger ages and smaller declines later. The usage comparison shows why the type of driving pattern may be relevant when comparing resale benchmarks. Applying these rates to individual vehicles or today’s market would require more recent data and information about each car.</p>
+      <ul class="limitations">
+        <li><strong>One market snapshot.</strong> The data compare different cars of different ages at one point in time. Individual cars were never followed from purchase to resale. Changes in model years and differences in the mix of cars can therefore affect the fitted age pattern.</li>
+        <li><strong>Usage can be linked to other characteristics.</strong> Condition, trim, fuel type and ownership history could differ across the mileage groups. Annual mileage also uses age in its denominator, and short ages can make this measure sensitive. The groups have different age distributions. The results cannot establish a causal mileage effect.</li>
+        <li><strong>Asking prices and scope.</strong> Asking prices give sellers’ advertised valuations. Actual transaction prices depend on whether a car sold and at what negotiated price. The sample is restricted to one car model, one country and one period.</li>
+        <li><strong>Market value and accounting.</strong> This study describes how market asking prices vary with age. Accounting depreciation allocates an asset’s depreciable cost over its useful life under accounting rules. The two serve different purposes.</li>
+        <li><strong>Simple model shapes.</strong> The linear curve can become negative if extended far enough. The exponential model imposes a constant proportional decline and tends towards zero. The observations support comparisons within the sample’s age range.</li>
+      </ul>
+    </section>
+
+    <section id="conclusion">
+      <h2>Conclusion</h2>
+      <p>For the 1,436 Toyota Corolla listings, the exponential curve fits the observed asking prices better than the linear model by in-sample RMSE. The exponential curves are steeper for cars with higher annual mileage. Together, the two analyses describe how age and usage are associated with asking prices in the Dutch sample from 2004.</p>
+    </section>
+
+    <section id="references">
+      <h2>References</h2>
+      <ul class="references">
+        <li>Ginis, V. (n.d.). <cite>Advanced Mathematics for Business and Technology</cite> [Course syllabus], §3.3, pp. 195–200.</li>
+        <li>Shmueli, G., Bruce, P. C., Gedeck, P., &amp; Patel, N. R. (2020). <cite>Data Mining for Business Analytics: Concepts, Techniques, and Applications in Python</cite>. Wiley. <a href="https://static1.squarespace.com/static/5530dddfe4b0679504639dc1/t/69651d197c318c73d95a17ac/1768234265589/Data%2BMining%2Bfor%2BBusiness%2BAnalytics%2BPYTHON.pdf#page=92">Textbook dataset description</a></li>
+        <li>Gedeck, P. (2023). <cite>dmba</cite> (Version 0.2.4) [Python package containing the Toyota Corolla dataset]. <a href="https://pypi.org/project/dmba/0.2.4/">Python Package Index</a></li>
+        <li><cite>mlba</cite> R package reference manual. Toyota Corolla variable definitions. <a href="https://gedeck.r-universe.dev/mlba/doc/manual.html#ToyotaCorolla">Data dictionary</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="wrap footer">Advanced Mathematics for Business and Technology</footer>
+</body>
+</html>
